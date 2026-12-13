@@ -69,7 +69,8 @@ export default class PenRadialMenuPlugin extends Plugin {
     }
     const read = readConfig(raw);
     this.config = read?.config ?? starter();
-    this.skipped = read ? read.skipped : raw === null || raw === undefined ? 0 : 1;
+    // An unreadable file can look the same as no file, so that case is told apart by asking for the file.
+    this.skipped = read ? read.skipped : raw || (await this.app.vault.adapter.exists(`${this.manifest.dir ?? ""}/data.json`)) ? 1 : 0;
     this.addCommands();
   }
 

@@ -99,6 +99,7 @@
   line-height: 1.15;
   text-align: center;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .pen-radial-menu-item.has-menu .pen-radial-menu-name::after {

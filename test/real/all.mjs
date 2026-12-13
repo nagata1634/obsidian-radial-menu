@@ -20,7 +20,7 @@ const reset = (els = []) => page.evaluate((els) => { const a = app.workspace.act
 const dirty = async () => (await t.st()).els.length;
 const focus = () => page.evaluate(() => { const e = document.activeElement; return e.tagName + "." + [...e.classList].join("."); });
 
-await t.drawing();
+console.log("Obsidian の版:", (await page.title()).match(/[\d.]+$/)?.[0]); await t.drawing();
 await page.waitForFunction((ids) => ids.every((i) => app.commands.commands[i]), preset.menus.flatMap((m) => m.items).filter((i) => i.action.type === "command").map((i) => i.action.id), { timeout: 30000 });
 await page.evaluate(() => { window.ran = []; const c = app.commands, f = c.executeCommandById; c.executeCommandById = function (id) { window.ran.push(id); return f.apply(this, arguments); };
   const v = app.workspace.activeLeaf.view.containerEl; window.keys = []; v.addEventListener("keydown", (e) => window.keys.push([e.key, e.ctrlKey, e.shiftKey, e.isTrusted]), true); });
@@ -75,6 +75,10 @@ await test("線を引いている途中で開いても、線は終わり、絵�
   await t.key("F9"); yes(await t.menu(), "開かない"); for (let i = 6; i < 11; i++) await t.pen("mouseMoved", x - 200 + i * 10, y + i, { buttons: 1 }); await t.pen("mouseReleased", x - 100, y + 10); await wait(200);
   yes(await t.menu(), "線の終わりでメニューまで閉じた"); await t.key("Escape");
   for (let i = 0; i < 5; i++) await t.hover(x + i * 20, y + 100); const s = await page.evaluate(() => { const a = app.workspace.activeLeaf.view.excalidrawAPI; return [a.getSceneElements().map((e) => Math.round(e.width)), a.getAppState().newElement ?? null]; }); eq(s, [[100], null]);
+  // Excalidraw の線はポインターを捕まえているので板に届かない。捕まえずに窓で聞く作りの画面でも、終わりが届くこと
+  await page.evaluate(() => { const d = app.workspace.activeLeaf.view.containerEl.createDiv({ cls: "zz-drag" }); d.style.cssText = "position:absolute;inset:0;z-index:50;"; window.drag = { moves: 0, up: 0 }; d.addEventListener("pointerdown", () => { window.addEventListener("pointermove", window.dm = () => drag.moves++); window.addEventListener("pointerup", window.du = () => drag.up++); }); });
+  await t.hover(x, y); await t.pen("mousePressed", x, y); await t.key("F9"); for (let i = 1; i < 5; i++) await t.pen("mouseMoved", x + i * 5, y, { buttons: 1 }); await t.pen("mouseReleased", x + 20, y); await wait(150); yes(await t.menu(), "メニューまで閉じた"); await t.key("Escape");
+  const d = await page.evaluate(() => { window.removeEventListener("pointermove", dm); window.removeEventListener("pointerup", du); document.querySelector(".zz-drag").remove(); return drag; }); eq([d.moves >= 4, d.up], [true, 1], "捕まえない画面 " + JSON.stringify(d));
 });
 await test("選択とフォーカスは、開いて閉じても元のまま", async () => {
   await reset(); await draw(); await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.setActiveTool({ type: "selection" })); const [x, y] = t.mid; await t.tap(x - 150, y - 80); const sel = (await t.st()).sel; eq(sel.length, 1, "下ごしらえの選択"); const f = await focus();
