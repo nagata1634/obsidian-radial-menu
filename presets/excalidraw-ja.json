@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "size": 72,
+  "menus": [
+    {
+      "id": "basic",
+      "name": "基本",
+      "items": [
+        {
+          "name": "ペン",
+          "icon": "pen",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・ペン"
+          }
+        },
+        {
+          "name": "消しゴム",
+          "icon": "eraser",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:消しゴム・カーソル"
+          }
+        },
+        {
+          "name": "選択",
+          "icon": "mouse-pointer-2",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:消しゴム・選択"
+          }
+        },
+        {
+          "name": "色と太さ",
+          "icon": "palette",
+          "action": {
+            "type": "menu",
+            "id": "pen"
+          }
+        },
+        {
+          "name": "挿入",
+          "icon": "circle-plus",
+          "action": {
+            "type": "menu",
+            "id": "insert"
+          }
+        },
+        {
+          "name": "図形",
+          "icon": "shapes",
+          "action": {
+            "type": "menu",
+            "id": "shapes"
+          }
+        },
+        {
+          "name": "元に戻す",
+          "icon": "undo-2",
+          "action": {
+            "type": "key",
+            "key": "Ctrl+Z"
+          }
+        },
+        {
+          "name": "やり直す",
+          "icon": "redo-2",
+          "action": {
+            "type": "key",
+            "key": "Ctrl+Shift+Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pen",
+      "name": "色と太さ",
+      "items": [
+        {
+          "name": "黒",
+          "icon": "pen",
+          "color": "#000000",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン切替・黒"
+          }
+        },
+        {
+          "name": "青",
+          "icon": "pen",
+          "color": "#0066ff",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン切替・青"
+          }
+        },
+        {
+          "name": "赤",
+          "icon": "pen",
+          "color": "#ff0000",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン切替・赤"
+          }
+        },
+        {
+          "name": "蛍光ペン",
+          "icon": "highlighter",
+          "color": "yellow",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン切替・蛍光"
+          }
+        },
+        {
+          "name": "細字 0.5",
+          "icon": "pen-tool",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン太さ・細字"
+          }
+        },
+        {
+          "name": "標準 1",
+          "icon": "pen-tool",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン太さ・標準"
+          }
+        },
+        {
+          "name": "中太 2",
+          "icon": "pen-tool",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン太さ・中太"
+          }
+        },
+        {
+          "name": "太字 4",
+          "icon": "pen-tool",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:ペン太さ・太字"
+          }
+        }
+      ]
+    },
+    {
+      "id": "insert",
+      "name": "挿入",
+      "items": [
+        {
+          "name": "テンプレ素材",
+          "icon": "library",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:素材/素材ライブラリを開く"
+          }
+        },
+        {
+          "name": "画像",
+          "icon": "image",
+          "action": {
+            "type": "key",
+            "key": "9"
+          }
+        },
+        {
+          "name": "付箋",
+          "icon": "sticky-note",
+          "action": {
+            "type": "key",
+            "key": "n"
+          }
+        },
+        {
+          "name": "Concept カード",
+          "icon": "lightbulb",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Conceptカード"
+          }
+        },
+        {
+          "name": "Q&A カード",
+          "icon": "message-circle-question",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Q&Aカード"
+          }
+        },
+        {
+          "name": "重要カード",
+          "icon": "star",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:挿入テンプレート/重要カード"
+          }
+        },
+        {
+          "name": "復習カード",
+          "icon": "repeat",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:挿入テンプレート/復習カード"
+          }
+        },
+        {
+          "name": "Cluster 枠",
+          "icon": "frame",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Cluster枠"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shapes",
+      "name": "図形",
+      "items": [
+        {
+          "name": "投げ縄選択",
+          "icon": "lasso-select",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・投げ縄選択"
+          }
+        },
+        {
+          "name": "長方形",
+          "icon": "square",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・長方形"
+          }
+        },
+        {
+          "name": "ひし形",
+          "icon": "diamond",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・ひし形"
+          }
+        },
+        {
+          "name": "円",
+          "icon": "circle",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・円"
+          }
+        },
+        {
+          "name": "直線",
+          "icon": "minus",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・直線"
+          }
+        },
+        {
+          "name": "矢印",
+          "icon": "move-right",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:Excalidraw・矢印"
+          }
+        },
+        {
+          "name": "基本図形テンプレート",
+          "icon": "library",
+          "action": {
+            "type": "command",
+            "id": "obsidian-excalidraw-plugin:素材/素材ライブラリを開く"
+          }
+        },
+        {
+          "name": "枠ロック／解除",
+          "icon": "lock",
+          "action": {
+            "type": "key",
+            "key": "Ctrl+Shift+L"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+// 線の速さの比べ方その 2: 同じ起動・同じ絵のまま、プラグインを止める・入れるを交互に繰り返して、画面のスレッドの仕事の合計を組で比べる
+// （起動ごとのばらつきが、比べたい差よりずっと大きいため）
+import { start, wait, ME } from "./app.mjs";
+const t = await start({}), { page } = t, N = Number(process.env.ROUNDS ?? 24), med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], r = (v) => Math.round(v * 1000) / 1000;
+await t.drawing(); await page.evaluate(() => { const a = app.workspace.activeLeaf.view.excalidrawAPI, els = []; for (let i = 0; i < 3000; i++) els.push({ id: "e" + i, type: "freedraw", x: (i % 60) * 130 - 3900, y: Math.floor(i / 60) * 40 - 1000, width: 117, height: 24, angle: 0, strokeColor: "#000", backgroundColor: "transparent", fillStyle: "solid", strokeWidth: 1, strokeStyle: "solid", roughness: 0, opacity: 100, groupIds: [], frameId: null, roundness: null, seed: i, version: 1, versionNonce: i, isDeleted: false, boundElements: null, updated: 1, link: null, locked: false, points: Array.from({ length: 40 }, (_, k) => [k * 3, Math.sin(k / 3 + i) * 12]), pressures: [], simulatePressure: true }); window.base = els; a.updateScene({ elements: els }); a.setActiveTool({ type: "freedraw" }); }); await wait(3000);
+const c = await t.cdp(); await c.send("Performance.enable"); const work = async () => Object.fromEntries((await c.send("Performance.getMetrics")).metrics.map((x) => [x.name, x.value * 1000]));
+const one = async (on) => { await page.evaluate(([ME, on]) => { app.workspace.activeLeaf.view.excalidrawAPI.updateScene({ elements: window.base }); return on ? app.plugins.enablePlugin(ME) : app.plugins.disablePlugin(ME); }, [ME, on]); await wait(700);
+  const [x, y] = t.mid; await t.hover(x - 300, y); const a = await work(); await t.pen("mousePressed", x - 300, y); for (let i = 0; i < 300; i++) await t.pen("mouseMoved", x - 300 + i * 2, y + Math.sin(i / 10) * 60, { buttons: 1 }); await t.pen("mouseReleased", x + 300, y); await wait(200); const b = await work(); return [(b.TaskDuration - a.TaskDuration) / 300, (b.ScriptDuration - a.ScriptDuration) / 300]; };
+await one(false); await one(true); const off = [], on = [];
+for (let i = 0; i < N; i++) { if (i % 2) { on.push(await one(true)); off.push(await one(false)); } else { off.push(await one(false)); on.push(await one(true)); } }
+for (const [k, n] of [[0, "仕事の合計"], [1, "うち JS"]]) { const a = off.map((v) => v[k]), b = on.map((v) => v[k]), d = a.map((v, i) => b[i] - v), m = d.reduce((x, y) => x + y) / N, se = Math.sqrt(d.reduce((x, y) => x + (y - m) ** 2, 0) / (N - 1) / N);
+  console.log(`${n}（pointermove 1 回あたり）: なし 中央 ${r(med(a))} ms・あり 中央 ${r(med(b))} ms・組ごとの差の平均 ${r(m)} ± ${r(1.96 * se)} ms（95%・${N} 組）`); }
+const crash = await t.close(); if (crash) console.log("× " + crash); process.exit(crash ? 1 : 0);
