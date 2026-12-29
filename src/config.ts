@@ -16,14 +16,33 @@ export interface Menu {
   items: Item[];
 }
 
+/** How menus open from inside an Excalidraw drawing. Unused while no drawing is open. */
+export interface Drawing {
+  /** Id of the menu to open. An empty id means the first menu. */
+  menu: string;
+  hold: boolean;
+  holdTime: number;
+  /** How far a pen may drift and still count as resting. */
+  holdMove: number;
+  button: boolean;
+  buttonEdge: "left" | "right";
+  /** Height of the button, in percent. */
+  buttonAt: number;
+}
+
 export interface Config {
   version: 1;
   size: number;
   menus: Menu[];
+  drawing: Drawing;
 }
 
 export const COLORS = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
 export const SIZE = { min: 48, max: 96, normal: 72 };
+
+export const HOLD_TIME = { min: 200, max: 2000, normal: 400 };
+export const HOLD_MOVE = { min: 2, max: 20, normal: 5 };
+export const BUTTON_AT = { min: 5, max: 95, normal: 50 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -36,6 +55,42 @@ function readAction(raw: unknown): Action | null {
   const id = text(raw.id);
   return id && (raw.type === "command" || raw.type === "menu") ? { type: raw.type, id } : null;
 }
+
+type Range = { min: number; max: number; normal: number };
+const within = (v: unknown, r: Range): number => (typeof v === "number" && Number.isFinite(v) ? Math.max(r.min, Math.min(r.max, v)) : r.normal);
+const flag = (v: unknown): boolean => (typeof v === "boolean" ? v : true);
+
+/** Read the drawing settings. A broken value becomes its default; the rest is kept. */
+export function readDrawing(raw: unknown): Drawing {
+  const r = isObject(raw) ? raw : {};
+  return {
+    menu: text(r.menu),
+    hold: flag(r.hold),
+    holdTime: within(r.holdTime, HOLD_TIME),
+    holdMove: within(r.holdMove, HOLD_MOVE),
+    button: flag(r.button),
+    buttonEdge: r.buttonEdge === "right" ? "right" : "left",
+    buttonAt: within(r.buttonAt, BUTTON_AT),
+  };
+}
+
+/** The same settings as Excalidraw Handwriting Kit stored them, before this plugin took them over. */
+export function drawingFromKit(raw: unknown): Drawing {
+  const r = isObject(raw) ? raw : {};
+  const command = /^pen-radial-menu:open-(.+)$/.exec(text(r.menuCommand));
+  return readDrawing({
+    menu: command?.[1] ?? "",
+    hold: r.holdMenu,
+    holdTime: r.menuHold,
+    holdMove: r.holdMove,
+    button: r.menuButton,
+    buttonEdge: r.menuEdge,
+    buttonAt: r.menuAt,
+  });
+}
+
+/** Whether the data already has drawing settings of its own. */
+export const hasDrawing = (raw: unknown): boolean => isObject(raw) && isObject(raw.drawing);
 
 /** Read settings from anywhere. Broken parts are left out and counted; the rest is kept. Returns null if nothing is usable. */
 export function readConfig(raw: unknown): { config: Config; skipped: number } | null {
@@ -62,8 +117,7 @@ export function readConfig(raw: unknown): { config: Config; skipped: number } | 
     }
     menus.push({ id, name: text(m.name) || id, items });
   }
-  const size = typeof raw.size === "number" && Number.isFinite(raw.size) ? raw.size : SIZE.normal;
-  return { config: { version: 1, size: Math.max(SIZE.min, Math.min(SIZE.max, size)), menus }, skipped };
+  return { config: { version: 1, size: within(raw.size, SIZE), menus, drawing: readDrawing(raw.drawing) }, skipped };
 }
 
 /** An id that is free in `menus`. Taken from the name when it is plain ASCII, so that commands are readable. */

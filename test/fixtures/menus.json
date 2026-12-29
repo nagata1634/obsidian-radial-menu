@@ -11,7 +11,7 @@
           "icon": "pen",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・ペン"
+            "id": "obsidian-excalidraw-plugin:試験/ペン"
           }
         },
         {
@@ -19,7 +19,7 @@
           "icon": "eraser",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:消しゴム・カーソル"
+            "id": "obsidian-excalidraw-plugin:試験/消しゴム"
           }
         },
         {
@@ -27,7 +27,7 @@
           "icon": "mouse-pointer-2",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:消しゴム・選択"
+            "id": "obsidian-excalidraw-plugin:試験/選択"
           }
         },
         {
@@ -82,7 +82,7 @@
           "color": "#000000",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン切替・黒"
+            "id": "obsidian-excalidraw-plugin:試験/黒"
           }
         },
         {
@@ -91,7 +91,7 @@
           "color": "#0066ff",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン切替・青"
+            "id": "obsidian-excalidraw-plugin:試験/青"
           }
         },
         {
@@ -100,48 +100,48 @@
           "color": "#ff0000",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン切替・赤"
+            "id": "obsidian-excalidraw-plugin:試験/赤"
           }
         },
         {
-          "name": "蛍光ペン",
+          "name": "黄",
           "icon": "highlighter",
           "color": "yellow",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン切替・蛍光"
+            "id": "obsidian-excalidraw-plugin:試験/黄"
           }
         },
         {
-          "name": "細字 0.5",
+          "name": "太さ 0.5",
           "icon": "pen-tool",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン太さ・細字"
+            "id": "obsidian-excalidraw-plugin:試験/太さ 0.5"
           }
         },
         {
-          "name": "標準 1",
+          "name": "太さ 1",
           "icon": "pen-tool",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン太さ・標準"
+            "id": "obsidian-excalidraw-plugin:試験/太さ 1"
           }
         },
         {
-          "name": "中太 2",
+          "name": "太さ 2",
           "icon": "pen-tool",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン太さ・中太"
+            "id": "obsidian-excalidraw-plugin:試験/太さ 2"
           }
         },
         {
-          "name": "太字 4",
+          "name": "太さ 4",
           "icon": "pen-tool",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:ペン太さ・太字"
+            "id": "obsidian-excalidraw-plugin:試験/太さ 4"
           }
         }
       ]
@@ -151,11 +151,11 @@
       "name": "挿入",
       "items": [
         {
-          "name": "テンプレ素材",
+          "name": "ライブラリ",
           "icon": "library",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:素材/素材ライブラリを開く"
+            "id": "obsidian-excalidraw-plugin:試験/ライブラリ"
           }
         },
         {
@@ -175,43 +175,43 @@
           }
         },
         {
-          "name": "Concept カード",
-          "icon": "lightbulb",
+          "name": "四角を置く",
+          "icon": "square-plus",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Conceptカード"
+            "id": "obsidian-excalidraw-plugin:試験/四角を置く"
           }
         },
         {
-          "name": "Q&A カード",
-          "icon": "message-circle-question",
+          "name": "丸を置く",
+          "icon": "circle-dot",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Q&Aカード"
+            "id": "obsidian-excalidraw-plugin:試験/丸を置く"
           }
         },
         {
-          "name": "重要カード",
-          "icon": "star",
+          "name": "文字を置く",
+          "icon": "type",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:挿入テンプレート/重要カード"
+            "id": "obsidian-excalidraw-plugin:試験/文字を置く"
           }
         },
         {
-          "name": "復習カード",
-          "icon": "repeat",
+          "name": "矢印を置く",
+          "icon": "arrow-right-from-line",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:挿入テンプレート/復習カード"
+            "id": "obsidian-excalidraw-plugin:試験/矢印を置く"
           }
         },
         {
-          "name": "Cluster 枠",
+          "name": "枠を置く",
           "icon": "frame",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:挿入テンプレート/Cluster枠"
+            "id": "obsidian-excalidraw-plugin:試験/枠を置く"
           }
         }
       ]
@@ -221,11 +221,11 @@
       "name": "図形",
       "items": [
         {
-          "name": "投げ縄選択",
+          "name": "投げ縄",
           "icon": "lasso-select",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・投げ縄選択"
+            "id": "obsidian-excalidraw-plugin:試験/投げ縄"
           }
         },
         {
@@ -233,7 +233,7 @@
           "icon": "square",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・長方形"
+            "id": "obsidian-excalidraw-plugin:試験/長方形"
           }
         },
         {
@@ -241,7 +241,7 @@
           "icon": "diamond",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・ひし形"
+            "id": "obsidian-excalidraw-plugin:試験/ひし形"
           }
         },
         {
@@ -249,7 +249,7 @@
           "icon": "circle",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・円"
+            "id": "obsidian-excalidraw-plugin:試験/円"
           }
         },
         {
@@ -257,7 +257,7 @@
           "icon": "minus",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・直線"
+            "id": "obsidian-excalidraw-plugin:試験/直線"
           }
         },
         {
@@ -265,19 +265,19 @@
           "icon": "move-right",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:Excalidraw・矢印"
+            "id": "obsidian-excalidraw-plugin:試験/矢印"
           }
         },
         {
-          "name": "基本図形テンプレート",
-          "icon": "library",
+          "name": "手のひら",
+          "icon": "hand",
           "action": {
             "type": "command",
-            "id": "obsidian-excalidraw-plugin:素材/素材ライブラリを開く"
+            "id": "obsidian-excalidraw-plugin:試験/手のひら"
           }
         },
         {
-          "name": "枠ロック／解除",
+          "name": "ロック",
           "icon": "lock",
           "action": {
             "type": "key",

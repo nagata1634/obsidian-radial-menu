@@ -1,6 +1,6 @@
 // 通しの試験。本物の Obsidian＋Excalidraw を 1 回起動して、順に確かめる。
 import fs from "node:fs"; import { start, wait, ME, EX } from "./app.mjs";
-const preset = JSON.parse(fs.readFileSync("/presets/excalidraw-ja.json", "utf8"));
+const preset = JSON.parse(fs.readFileSync("/fixtures/menus.json", "utf8"));
 const config = structuredClone(preset);
 config.menus.push({ id: "odd", name: "変な設定", items: [{ name: "無い命令", icon: "x", action: { type: "command", id: "no:such" } }, { name: "無いメニュー", action: { type: "menu", id: "gone" } }, { name: "無い絵柄", icon: "no-such-icon", action: { type: "command", id: "app:go-back" } }, { name: "使える", icon: "check", action: { type: "command", id: "command-palette:open" } }] });
 const t = await start({ config }); const { page } = t; t.ctx.setDefaultTimeout(5000);
@@ -29,16 +29,16 @@ await page.evaluate(() => { window.ran = []; const c = app.commands, f = c.execu
 const tool = (x) => async () => eq((await t.st()).tool, x, "道具"), pen = (k, v) => async () => { const s = await t.st(); eq([s.tool, s[k]], ["freedraw", v], "ペン"); };
 const grew = (type) => async () => { await page.waitForFunction(() => app.workspace.activeLeaf.view.excalidrawAPI.getSceneElements().length > 0, null, { timeout: 3000 }); const e = (await t.st()).els; yes(e.some((x) => x.type === type), "増えた物 " + e.map((x) => x.type)); };
 const library = async () => eq((await t.st()).sidebar, "library");
-const effect = { "ペン": tool("freedraw"), "消しゴム": tool("eraser"), "選択": tool("selection"), "黒": pen("color", "#000000"), "青": pen("color", "#0066FF"), "赤": pen("color", "#FF0000"), "蛍光ペン": pen("color", "#FFFF00"), "細字 0.5": pen("width", 0.5), "標準 1": pen("width", 1), "中太 2": pen("width", 2), "太字 4": pen("width", 4),
-  "テンプレ素材": library, "基本図形テンプレート": library, "Concept カード": grew("rectangle"), "Q&A カード": grew("rectangle"), "重要カード": grew("rectangle"), "復習カード": grew("rectangle"), "Cluster 枠": grew("frame"),
-  "投げ縄選択": tool("lasso"), "長方形": tool("rectangle"), "ひし形": tool("diamond"), "円": tool("ellipse"), "直線": tool("line"), "矢印": tool("arrow") };
+const effect = { "ペン": tool("freedraw"), "消しゴム": tool("eraser"), "選択": tool("selection"), "黒": pen("color", "#000000"), "青": pen("color", "#0066FF"), "赤": pen("color", "#FF0000"), "黄": pen("color", "#FFFF00"), "太さ 0.5": pen("width", 0.5), "太さ 1": pen("width", 1), "太さ 2": pen("width", 2), "太さ 4": pen("width", 4),
+  "ライブラリ": library, "四角を置く": grew("rectangle"), "丸を置く": grew("ellipse"), "文字を置く": grew("text"), "矢印を置く": grew("arrow"), "枠を置く": grew("frame"),
+  "投げ縄": tool("lasso"), "手のひら": tool("hand"), "長方形": tool("rectangle"), "ひし形": tool("diamond"), "円": tool("ellipse"), "直線": tool("line"), "矢印": tool("arrow") };
 const draw = async () => { await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.setActiveTool({ type: "freedraw" })); await wait(100); const [x, y] = t.mid; await t.stroke([[x - 200, y - 100], [x - 150, y - 80], [x - 100, y - 100]]); };
 const path = { basic: null, pen: "色と太さ", insert: "挿入", shapes: "図形" };
 let reached = 0;
 for (const menu of preset.menus) for (const item of menu.items) await test(`項目: ${menu.name} → ${item.name}`, async () => {
   await reset(); const { action } = item; let before = 0;
   if (item.name === "元に戻す" || item.name === "やり直す") { await draw(); await draw(); before = await dirty(); eq(before, 2, "下ごしらえの線"); if (item.name === "やり直す") { await t.key("Control+z"); eq(await dirty(), 1, "下ごしらえの取り消し"); } }
-  if (item.name === "枠ロック／解除") { await draw(); await page.evaluate(() => { const a = app.workspace.activeLeaf.view.excalidrawAPI; a.setActiveTool({ type: "selection" }); a.updateScene({ appState: { selectedElementIds: { [a.getSceneElements()[0].id]: true } } }); }); await wait(100); }
+  if (item.name === "ロック") { await draw(); await page.evaluate(() => { const a = app.workspace.activeLeaf.view.excalidrawAPI; a.setActiveTool({ type: "selection" }); a.updateScene({ appState: { selectedElementIds: { [a.getSceneElements()[0].id]: true } } }); }); await wait(100); }
   await open(); if (path[menu.id]) await t.tapItem(path[menu.id]);
   eq((await t.menu()).name, menu.name); await page.evaluate(() => { window.ran = []; window.keys = []; });
   let chooser; if (item.name === "画像") chooser = page.waitForEvent("filechooser", { timeout: 2000 }).catch(() => null);
@@ -48,7 +48,7 @@ for (const menu of preset.menus) for (const item of menu.items) await test(`項�
   if (action.type === "command") { eq(await page.evaluate(() => window.ran), [action.id], "動いたコマンド"); await effect[item.name](); }
   else if (item.name === "元に戻す") eq(await dirty(), 1);
   else if (item.name === "やり直す") eq(await dirty(), 2);
-  else if (item.name === "枠ロック／解除") eq((await t.st()).els.map((e) => e.locked), [true]);
+  else if (item.name === "ロック") eq((await t.st()).els.map((e) => e.locked), [true]);
   else if (item.name === "画像") yes((await chooser) || (await t.st()).tool === "image", "画像を選ぶ画面が出ない");
   else if (item.name === "付箋") { const k = await page.evaluate(() => window.keys); eq(k, [["n", false, false, false]]); eq((await t.st()).tool, "stickynote"); }
   reached++;
@@ -84,7 +84,7 @@ await test("選択とフォーカスは、開いて閉じても元のまま", as
   await reset(); await draw(); await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.setActiveTool({ type: "selection" })); const [x, y] = t.mid; await t.tap(x - 150, y - 80); const sel = (await t.st()).sel; eq(sel.length, 1, "下ごしらえの選択"); const f = await focus();
   const same = async (m) => { eq(await t.menu(), null, m + " 閉じていない"); eq((await t.st()).sel, sel, m + " 選択"); eq(await focus(), f, m + " フォーカス"); };
   let m = await open(); await t.tap(x + 300, y + 200); await same("外側"); m = await open(); await t.tap(...m.hub.slice(0, 2)); await same("中央"); await open(); await t.key("F9"); await same("もう一度"); await open(); await t.key("Escape"); await same("Esc");
-  await open(); await t.tapItem("図形"); await t.tapItem("枠ロック／解除"); eq((await t.st()).els[0].locked, true, "選んだ物に効かない");
+  await open(); await t.tapItem("図形"); await t.tapItem("ロック"); eq((await t.st()).els[0].locked, true, "選んだ物に効かない");
 });
 await test("ノートを書いている所でも、文字の選択とフォーカスが残り、キーの動作が効く", async () => {
   const leaf = await page.evaluate(async () => { const back = app.workspace.activeLeaf; window.backLeaf = back; const l = app.workspace.getLeaf("tab"); await l.openFile(app.vault.getFileByPath("メモ.md")); app.workspace.setActiveLeaf(l, { focus: true }); window.noteLeaf = l; const e = l.view.editor; e.focus(); e.replaceRange("追記", { line: 3, ch: 0 }); e.setSelection({ line: 2, ch: 0 }, { line: 2, ch: 3 }); return e.getSelection(); });
@@ -132,9 +132,10 @@ await test("指（タッチ）でも選べる", async () => {
 });
 
 // ---- 閉じている間 ----
-await test("閉じている間: 部品なし・タイマーなし・描画の繰り返しなし", async () => {
-  eq(await page.evaluate(() => document.querySelectorAll("[class*=pen-radial-menu]").length), 0);
-  const src = fs.readFileSync("/me/main.js", "utf8"); eq([/setInterval|requestAnimationFrame|MutationObserver|ResizeObserver/.test(src), (src.match(/setTimeout/g) ?? []).length], [false, 1]);
+await test("閉じている間: 端のボタンの層だけ・描画の繰り返しなし", async () => {
+  eq(await page.evaluate(() => [...document.querySelectorAll("[class*=pen-radial-menu]")].map((e) => [...e.classList].filter((c) => c.startsWith("pen-radial-menu")).join()).sort()), ["pen-radial-menu-edge", "pen-radial-menu-edge-layer", "pen-radial-menu-host"]);
+  // 予約は 3 か所だけ: 開いたばかりのキー、長押し、絵の読み込み待ち
+  const src = fs.readFileSync("/me/main.js", "utf8"); eq([/setInterval|requestAnimationFrame|ResizeObserver/.test(src), (src.match(/setTimeout/g) ?? []).length], [false, 3]);
   eq([/require\("(?!obsidian")/.test(src), /fetch\(|XMLHttpRequest|requestUrl|WebSocket|eval\(|innerHTML/.test(src)], [false, false], "通信や Node");
 });
 
@@ -153,9 +154,9 @@ await test("設定: メニューと項目の追加・編集・並べ替え・削
   eq(cfg().menus.at(-1).items, [{ name: "一", color: "red", action: { type: "key", key: "9" } }, { name: "二", action: { type: "key", key: "Ctrl+Shift+L" } }]);
   await tab.getByLabel("上へ").last().click(); await wait(300); eq(cfg().menus.at(-1).items.map((i) => i.name), ["二", "一"]);
   // コマンド選びとアイコン選び
-  await tab.getByLabel("項目を編集").last().click(); await wait(200); await M("select:not(.is-measuring)").last().selectOption("command"); await wait(150); await M("button").filter({ hasText: "選ぶ" }).last().click(); await wait(200); await sp.keyboard.type("ペン切替・青"); await wait(300); await sp.keyboard.press("Enter"); await wait(300);
+  await tab.getByLabel("項目を編集").last().click(); await wait(200); await M("select:not(.is-measuring)").last().selectOption("command"); await wait(150); await M("button").filter({ hasText: "選ぶ" }).last().click(); await wait(200); await sp.keyboard.type("試験/青"); await wait(300); await sp.keyboard.press("Enter"); await wait(300);
   await M("button").filter({ hasText: "選ぶ" }).first().click(); await wait(200); await sp.keyboard.type("eraser"); await wait(300); await sp.screenshot({ path: "/out/アイコン選び.png" }); await sp.keyboard.press("Enter"); await wait(300); await M("button.mod-cta").click(); await wait(300);
-  const it = cfg().menus.at(-1).items.at(-1); eq([it.name, it.action], ["一", { type: "command", id: EX + ":ペン切替・青" }]); yes(/eraser/.test(it.icon), it.icon);
+  const it = cfg().menus.at(-1).items.at(-1); eq([it.name, it.action], ["一", { type: "command", id: EX + ":試験/青" }]); yes(/eraser/.test(it.icon), it.icon);
   await tab.getByLabel("項目を削除").last().click(); await wait(300); eq(cfg().menus.at(-1).items.length, 1);
   await tab.getByLabel("メニューを削除").last().click(); await wait(200); await M("button.mod-warning").click(); await wait(300); eq(cfg().menus.map((m) => m.id), ["basic", "pen", "insert", "shapes", "odd"]); eq(await page.evaluate((ME) => ME + ":open-menu" in app.commands.commands, ME), false);
 });
@@ -172,7 +173,9 @@ await test("開いたままプラグインを止めても、部品もコマン�
 });
 await test("スマホの表示（Obsidian の模擬）でも開いて選べる", async () => {
   await page.evaluate(() => app.emulateMobile(true)); await wait(3000); await page.waitForFunction(() => window.app?.workspace?.layoutReady); await wait(2000); await page.setViewportSize({ width: 390, height: 780 }); await wait(600); await t.hover(385, 600); await page.evaluate((ME) => app.commands.executeCommandById(ME + ":open-basic"), ME); await wait(200);
-  const m = await t.menu(); yes(m, "開かない"); yes(m.hub[0] - m.outer / 2 >= 0 && m.hub[0] + m.outer / 2 <= 390, "はみ出した"); await page.screenshot({ path: "/out/スマホ.png" }); await t.tapItem("図形"); eq((await t.menu()).name, "図形"); await page.evaluate(() => app.emulateMobile(false)); await wait(1500);
+  const m = await t.menu(); yes(m, "開かない"); yes(m.hub[0] - m.outer / 2 >= 0 && m.hub[0] + m.outer / 2 <= 390, "はみ出した"); await page.screenshot({ path: "/out/スマホ.png" }); await t.tapItem("図形"); eq((await t.menu()).name, "図形"); await t.key("Escape"); eq(await t.menu(), null);
+  // キーボードが無くても開ける入口: ノートを見ているときの、下の帯のメニューの中（リボン）
+  await page.evaluate(() => { const i = app.workspace.leftRibbon.items.find((i) => i.title === "メニューを開く"); if (!i) throw new Error("リボンに無い"); i.callback(new MouseEvent("click")); }); await wait(300); eq((await t.menu())?.name, "基本"); await t.key("Escape"); await page.evaluate(() => app.emulateMobile(false)); await wait(1500);
 });
 const crash = await t.close(); if (crash) { ng++; console.log("× " + crash); } else console.log("○ 最後まで落ちず、正しく閉じた");
 console.log(`結果: 成功 ${ok} / 失敗 ${ng}`); process.exit(ng ? 1 : 0);

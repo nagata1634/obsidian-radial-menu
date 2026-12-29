@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "pens": [{ "kind": "pen", "color": "#112233", "width": 2, "opacity": 100 }, { "kind": "marker", "color": "#0066FF", "width": 2, "opacity": 45 }],
+  "shelf": false, "shelfUndo": false, "shelfEdge": "left", "shelfFold": false,
+  "scribble": false, "scribbleLegs": 6, "scribbleAngle": 30,
+  "shapes": false, "shapeHold": 600, "shapeMin": 45, "shapeMenu": 4500, "shapeKnobs": false, "snapEnds": false, "snapReach": 12,
+  "holdMenu": false, "menuHold": 450, "holdMove": 6, "menuButton": false, "menuEdge": "right", "menuAt": 60, "menuCommand": "pen-radial-menu:open-pen",
+  "cardHandles": false, "placeCards": false, "closeLibrary": false, "order": false, "textOnTop": false, "growAnswer": false, "protectCards": false,
+  "selectionBar": false, "lassoToPen": false, "masks": false, "maskColor": "#ABCDEF",
+  "specks": false, "speckDelay": 5000, "speckSize": 5, "speckFar": 50,
+  "fingerPan": false, "fingerTaps": false, "toolStyles": false, "keys": false, "panKeys": false, "keyColors": "#111111", "keyWidths": "3"
+}

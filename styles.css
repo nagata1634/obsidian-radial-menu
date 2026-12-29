@@ -120,3 +120,45 @@
   min-width: var(--icon-size);
   margin-inline-end: var(--size-4-2);
 }
+
+/* The button at the edge of a drawing. Its colors come from the drawing, which can be light while the app is dark. */
+.pen-radial-menu-edge-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pen-radial-menu-edge-layer .pen-radial-menu-edge {
+  position: absolute;
+  top: var(--prm-at);
+  width: 30px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--prm-text, var(--text-normal)) 18%, transparent);
+  background: var(--prm-bg, var(--background-primary));
+  color: var(--prm-text, var(--text-normal));
+  --icon-color: var(--prm-text, var(--text-normal));
+  --icon-opacity: 1;
+  box-shadow: none;
+  opacity: 0.75;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.pen-radial-menu-edge-layer .pen-radial-menu-edge[data-edge="left"] {
+  left: 0;
+  border-left: none;
+  border-radius: 0 16px 16px 0;
+}
+
+.pen-radial-menu-edge-layer .pen-radial-menu-edge[data-edge="right"] {
+  right: 0;
+  border-right: none;
+  border-radius: 16px 0 0 16px;
+}
+
+.pen-radial-menu-host {
+  position: relative;
+}

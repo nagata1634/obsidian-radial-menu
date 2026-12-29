@@ -1,12 +1,12 @@
 // 明・暗の画面写真（試験用の Vault だけ。本人のノートは写らない）と、英語の表示・壊れた設定・最初の中身の確認
 import fs from "node:fs"; import { start, wait, ME } from "./app.mjs";
-const config = JSON.parse(fs.readFileSync("/presets/excalidraw-ja.json", "utf8")); let ng = 0;
+const config = JSON.parse(fs.readFileSync("/fixtures/menus.json", "utf8")); let ng = 0;
 const check = (n, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ng += !ok; console.log((ok ? "○ " : "× ") + n + (ok ? "" : ` 期待 ${JSON.stringify(b)} / 実際 ${JSON.stringify(a)}`)); };
 const end = async (t) => { const c = await t.close(); if (c) { ng++; console.log("× " + c); } };
 for (const [name, theme] of [["light", "moonstone"], ["dark", "obsidian"]]) {
   const t = await start({ config, theme, size: [1200, 800] }); const { page } = t; await t.drawing(); const [x, y] = t.mid;
   if (theme === "obsidian") await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.updateScene({ appState: { theme: "dark" } }));
-  await page.waitForFunction(() => app.commands.commands["obsidian-excalidraw-plugin:ペン切替・黒"] && app.commands.commands["obsidian-excalidraw-plugin:挿入テンプレート/Cluster枠"]);
+  await page.waitForFunction(() => app.commands.commands["obsidian-excalidraw-plugin:試験/黒"] && app.commands.commands["obsidian-excalidraw-plugin:試験/枠を置く"]);
   await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.setActiveTool({ type: "freedraw" })); await wait(200);
   await t.stroke(Array.from({ length: 60 }, (_, i) => [x - 330 + i * 11, y - 120 + Math.sin(i / 4) * 40])); await t.stroke(Array.from({ length: 60 }, (_, i) => [x - 330 + i * 11, y + 130 + Math.cos(i / 5) * 40]));
   const clip = { x: x - 260, y: y - 190, width: 520, height: 380 };

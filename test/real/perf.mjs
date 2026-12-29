@@ -1,6 +1,6 @@
 // 軽さの計測。プラグインなし・ありを交互に起動し、同じ操作の時間を比べる
 import fs from "node:fs"; import { start, wait, ME } from "./app.mjs";
-const config = JSON.parse(fs.readFileSync("/presets/excalidraw-ja.json", "utf8")), N = Number(process.env.ROUNDS ?? 3);
+const config = JSON.parse(fs.readFileSync("/fixtures/menus.json", "utf8")), N = Number(process.env.ROUNDS ?? 3);
 const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; }, r2 = (v) => Math.round(v * 100) / 100, r4 = (v) => Math.round(v * 10000) / 10000;
 const out = { なし: [], あり: [], 仕事なし: [], 仕事あり: [], 開く: [], onload: [], 閉じている間: [] };
 for (let round = 0; round < N; round++) for (const plugin of round % 2 ? [true, false] : [false, true]) {

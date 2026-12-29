@@ -1,6 +1,6 @@
 import { App, ButtonComponent, FuzzySuggestModal, getIconIds, Modal, Notice, Platform, PluginSettingTab, setIcon, Setting } from "obsidian";
 import { listCommands } from "./actions";
-import { Action, COLORS, Config, Item, Menu, mergeMenus, newId, parseKey, readConfig, SIZE } from "./config";
+import { Action, BUTTON_AT, COLORS, Config, hasDrawing, HOLD_MOVE, HOLD_TIME, Item, Menu, mergeMenus, newId, parseKey, readConfig, SIZE } from "./config";
 import { t, Text } from "./i18n";
 import type PenRadialMenuPlugin from "./main";
 
@@ -53,7 +53,64 @@ export class SettingsTab extends PluginSettingTab {
         }),
       );
     for (const menu of config.menus) this.showMenu(containerEl, menu);
+    this.showDrawing(containerEl);
     containerEl.scrollTop = top;
+  }
+
+  private showDrawing(el: HTMLElement): void {
+    const { plugin } = this;
+    const { drawing, menus } = plugin.config;
+    const done = (): void => {
+      void plugin.save();
+      plugin.refresh();
+    };
+    const slider = (name: Text, key: "holdTime" | "holdMove" | "buttonAt", range: { min: number; max: number }, step: number): void => {
+      new Setting(el).setName(t(name)).addSlider((s) =>
+        s
+          .setLimits(range.min, range.max, step)
+          .setValue(drawing[key])
+          .onChange((v) => {
+            drawing[key] = v;
+            done();
+          }),
+      );
+    };
+    new Setting(el).setName(t("drawing")).setDesc(t("drawingDesc")).setHeading();
+    new Setting(el).setName(t("drawingMenu")).addDropdown((d) => {
+      d.addOption("", t("drawingFirst"));
+      for (const m of menus) d.addOption(m.id, m.name);
+      d.setValue(menus.some((m) => m.id === drawing.menu) ? drawing.menu : "").onChange((v) => {
+        drawing.menu = v;
+        done();
+      });
+    });
+    new Setting(el)
+      .setName(t("hold"))
+      .setDesc(t("holdDesc"))
+      .addToggle((x) =>
+        x.setValue(drawing.hold).onChange((v) => {
+          drawing.hold = v;
+          done();
+        }),
+      );
+    slider("holdTime", "holdTime", HOLD_TIME, 50);
+    slider("holdMove", "holdMove", HOLD_MOVE, 1);
+    new Setting(el).setName(t("button")).addToggle((x) =>
+      x.setValue(drawing.button).onChange((v) => {
+        drawing.button = v;
+        done();
+      }),
+    );
+    new Setting(el).setName(t("buttonEdge")).addDropdown((d) =>
+      d
+        .addOptions({ left: t("left"), right: t("right") })
+        .setValue(drawing.buttonEdge)
+        .onChange((v) => {
+          drawing.buttonEdge = v === "right" ? "right" : "left";
+          done();
+        }),
+    );
+    slider("buttonAt", "buttonAt", BUTTON_AT, 1);
   }
 
   private changed(): void {
@@ -349,7 +406,7 @@ class ImportModal extends Modal {
         return;
       }
       this.close();
-      this.use(add ? { ...this.current, menus: mergeMenus(this.current.menus, read.config.menus) } : read.config);
+      this.use(add ? { ...this.current, menus: mergeMenus(this.current.menus, read.config.menus) } : hasDrawing(raw) ? read.config : { ...read.config, drawing: this.current.drawing });
       new Notice(t("imported", read.config.menus.length, read.skipped));
     };
     new Setting(contentEl)

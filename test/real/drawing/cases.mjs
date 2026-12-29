@@ -1,0 +1,28 @@
+// 絵の中で、長押しと端のボタンからメニューを開く試験。単独でも、ほかのペンの拡張と一緒でも流す
+import { wait } from "./app.mjs"; import { el, eq, ink, line, strip, V, yes } from "./kit.mjs";
+export const cases = async (h) => {
+  const { t, page, test, has, x, y, api, put, clear, at, els, types, opt, each } = h;
+// ---- 3 メニュー ----
+await each("長押しで丸いメニュー。点は残らない", async (o) => { await t.pen("mouseMoved", x, y, o); await t.pen("mousePressed", x, y, o); await wait(550); yes(await t.radial(), "開かない"); await t.pen("mouseReleased", x, y, o); await wait(250); yes(await t.radial(), "離しても開いたまま"); eq((await els()).length, 0, "点"); await t.key("Escape"); eq(await t.radial(), false); await t.stroke(V(x + 40, y), o); eq((await els()).length, 1, "閉じた後に書ける"); });
+await test("書き始めた後・止めて直線にする途中では、メニューは開かない。早いタップでも開かない", async () => {
+  await clear(); await t.stroke(line([x, y], [x + 100, y + 4]), { hold: 900, before: async () => eq(await t.radial(), false) }); eq(await types(), has("excalidraw-stroke-straightener") ? "line" : "freedraw"); eq(await t.radial(), false); await t.tap(x, y + 60); eq(await t.radial(), false);
+  await clear(); const p = [x, y + 100]; await t.pen("mouseMoved", ...p); await t.pen("mousePressed", ...p); await wait(200); for (const q of line(p, [x + 60, y + 130], 8)) { await t.pen("mouseMoved", ...q, { buttons: 1 }); await wait(8); } await wait(300); eq(await t.radial(), false, "長押しの途中で動かした"); await t.pen("mouseReleased", x + 60, y + 130); await wait(150); eq((await els()).length, 1);
+});
+for (const kind of ["pen", "mouse"]) await test(`選択・投げ縄・消しゴムでも、何も無い所の長押しでメニュー（${kind}）。物の上・選んだ物のそば・引っ張りでは出ない`, async () => {
+  const o = { pointerType: kind }, hold = async (X, Y, ms = 600) => { await t.pen("mouseMoved", X, Y, o); await t.pen("mousePressed", X, Y, o); await wait(ms); const on = await t.radial(); await t.pen("mouseReleased", X, Y, o); await wait(200); const still = await t.radial(); if (still) await t.key("Escape"); await wait(80); return [on, still]; };
+  for (const tool of ["selection", "lasso", "eraser", "freedraw"]) {
+    await clear(); const [a, b] = await at(x, y); await put([el({ id: "box", x: a - 40, y: b - 40, width: 80, height: 80, backgroundColor: "#ffc9c9" }), ink(line([a + 150, b - 60], [a + 250, b + 60]), { id: "ink" }), el({ id: "bg", x: a - 400, y: b - 250, width: 250, height: 500, backgroundColor: "#fff3bf", locked: true }), el({ id: "hollow", x: a - 80, y: b + 180, width: 200, height: 150 })].reverse()); await api("api.setActiveTool({ type: arg })", tool); await wait(150); const before = (await els()).map(strip);
+    eq(await hold(x + 60, y + 150), [true, true], tool + " 何も無い所"); eq(await hold(x - 300, y), [true, true], tool + " ロックした下敷きの上"); eq(await hold(x + 230, y - 50), [true, true], tool + " 斜めの線の外枠の中の空き"); eq(await hold(x + 20, y + 250), [true, true], tool + " 塗っていない枠の中"); eq((await t.st()).tool, tool, "道具はそのまま"); eq((await els()).map(strip), before, tool + " 絵は変わらない"); if (tool !== "freedraw") eq(await hold(x + 20, y + 183), [false, false], tool + " 枠の縁");
+    if (tool === "freedraw") continue; if (tool !== "eraser") { eq(await hold(x, y), [false, false], tool + " 物の上"); await api("api.updateScene({ appState: { selectedElementIds: { box: true } } })"); await wait(150); eq(await hold(x + 60, y), [false, false], tool + " 選んだ物のそば"); await api("api.updateScene({ appState: { selectedElementIds: {} } })"); await wait(100); }
+    const p = [x + 60, y + 150]; await t.pen("mouseMoved", ...p, o); await t.pen("mousePressed", ...p, o); for (const q of line(p, [x + 120, y + 220], 8)) { await t.pen("mouseMoved", ...q, { ...o, buttons: 1 }); await wait(10); } await wait(600); eq(await t.radial(), false, tool + " 引っ張り"); await t.pen("mouseReleased", x + 120, y + 220, o); await wait(150);
+  }
+  await clear(); await api("api.setActiveTool({ type: 'selection' })"); await wait(100); const p = [x - 350, y + 250]; await t.pen("mouseMoved", ...p, o); await t.pen("mousePressed", ...p, o); await wait(550); yes(await t.radial()); await page.evaluate(() => app.workspace.activeLeaf.view.excalidrawAPI.getAppState().selectionElement).then((v) => eq(!!v, false, "選ぶ枠が残らない")); await t.pen("mouseReleased", ...p, o); await t.key("Escape"); eq((await t.st()).tool, "selection");
+});
+await test("長押しと、丸いメニューのコマンド（F9 など）が重なっても、2 つ開かない・開き直さない", async () => {
+  for (const tool of ["freedraw", "selection"]) { await clear(); await api("api.setActiveTool({ type: arg })", tool); await wait(150); const p = [x, y + 100]; await t.pen("mouseMoved", ...p); await t.pen("mousePressed", ...p); await wait(150); await page.evaluate(() => { app.commands.executeCommandById("pen-radial-menu:open-basic"); document.querySelector(".pen-radial-menu").dataset.first = "1"; }); await wait(600); eq(await page.evaluate(() => [...document.querySelectorAll(".pen-radial-menu")].map((e) => e.dataset.first)), ["1"], tool); await t.pen("mouseReleased", ...p); await t.key("Escape"); await wait(100); if (await t.radial()) await t.key("Escape"); }
+});
+await test("端のボタンでメニュー。設定で長押しだけ切れる。コマンドが無ければ何もしない", async () => {
+  await clear(); await page.locator(".pen-radial-menu-edge").click(); await wait(200); yes(await t.radial(), "端のボタン"); await t.key("Escape"); await opt("hold", false); await t.pen("mouseMoved", x, y); await t.pen("mousePressed", x, y); await wait(600); eq(await t.radial(), false); await t.pen("mouseReleased", x, y); await wait(100); await opt("hold", true);
+  await opt("menu", "no-such"); await page.locator(".pen-radial-menu-edge").click(); await t.pen("mousePressed", x + 80, y); await wait(600); await t.pen("mouseReleased", x + 80, y); await wait(100); eq(await t.radial(), false); await opt("menu", "basic");
+});
+};

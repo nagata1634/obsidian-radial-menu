@@ -50,11 +50,17 @@ test("狭い窓では縮んで収まる", () => {
   assert.equal(L.layout(8, 72, 0, 0, 360, 640).item, 72, "スマホの幅でも 8 個なら縮まない");
 });
 test("設定: 正しいものはそのまま・書き出して読み直しても同じ", () => {
-  const raw = JSON.parse(fs.readFileSync("presets/excalidraw-ja.json", "utf8")), r = C.readConfig(raw);
-  assert.equal(r.skipped, 0); assert.deepEqual(r.config, raw); assert.deepEqual(C.readConfig(JSON.parse(JSON.stringify(r.config))).config, raw);
+  const raw = JSON.parse(fs.readFileSync("test/fixtures/menus.json", "utf8")), r = C.readConfig(raw);
+  const { drawing, ...rest } = r.config; assert.equal(r.skipped, 0); assert.deepEqual(rest, raw); assert.deepEqual(drawing, C.readDrawing(null), "Excalidraw の節が無ければ初期値");
+  assert.deepEqual(C.readConfig(JSON.parse(JSON.stringify(r.config))).config, r.config); assert.equal(C.hasDrawing(raw), false); assert.equal(C.hasDrawing(r.config), true);
 });
-test("見本: 32 項目・下位メニューの行き先がある", () => {
-  const { menus } = JSON.parse(fs.readFileSync("presets/excalidraw-ja.json", "utf8")); const items = menus.flatMap((m) => m.items);
+test("Excalidraw の設定: 壊れた値だけ初期値に戻る・分ける前の拡張から受け取る", () => {
+  const d = C.readDrawing({ hold: "x", holdTime: 1, buttonEdge: "top", buttonAt: 90, menu: 5 }), z = C.readDrawing(null); assert.deepEqual([d.hold, d.holdTime >= 200, d.buttonEdge, d.buttonAt, d.menu], [z.hold, true, z.buttonEdge, 90, z.menu]);
+  const kit = JSON.parse(fs.readFileSync("test/unit/kit-settings.json", "utf8")), k = C.drawingFromKit(kit);
+  assert.deepEqual([k.menu, k.hold, k.holdTime, k.holdMove, k.button, k.buttonEdge, k.buttonAt], ["pen", false, 450, 6, false, "right", 60]);
+});
+test("試験用のメニュー: 32 項目・下位メニューの行き先がある", () => {
+  const { menus } = JSON.parse(fs.readFileSync("test/fixtures/menus.json", "utf8")); const items = menus.flatMap((m) => m.items);
   assert.equal(items.length, 32); assert.ok(menus.every((m) => m.items.length === 8));
   for (const i of items) if (i.action.type === "menu") assert.ok(menus.some((m) => m.id === i.action.id));
 });
